@@ -1,7 +1,8 @@
-name: Test launcher
+name: Test and release launcher
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
 
 permissions:
@@ -17,8 +18,38 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Match the release tag to the launcher manifest
+        if: github.ref_type == 'tag'
+        run: .github/check-tag "$GITHUB_REF_NAME"
       - name: Validate the plugin, lint QML and test launch behavior
         run: |
           useradd -m tester
           chown -R tester .
           su tester -c .github/check-plugin
+
+  release:
+    needs: validate
+    if: github.event_name == 'push' && github.ref_type == 'tag' && !github.event.deleted
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Publish the validated launcher tag
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
+            --verify-tag --title "OmaRPN Launcher $GITHUB_REF_NAME" \
+            --generate-notes --notes-file - <<'NOTES'
+          Open OmaRPN from the Omarchy bar with a single click. The widget follows the bar foreground color and starts no background process.
+
+          ## Installation
+
+          [Install the desktop calculator](https://github.com/echothreellc/omarchy-omarpn#install-on-omarchy) separately. On Omarchy 4.5 or 4.6, check that `command -v omarpn` finds the executable, then install the widget from the repository.
+
+          ```sh
+          omarchy plugin add https://github.com/echothreellc/omarchy-omarpn-plugin --enable
+          ```
+
+          If migrating from the original calculator repository, disable `echothreellc.omarpn` first. The standalone plugin ID is `echothreellc.omarpn-launcher`.
+          NOTES

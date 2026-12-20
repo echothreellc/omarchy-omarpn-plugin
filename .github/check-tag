@@ -1,0 +1,8 @@
+#!/bin/bash
+set -euo pipefail
+cd "$(dirname "$0")/.."
+version=$(jq -er '.version | select(type == "string")' manifest.json)
+if [[ ! $version =~ ^[0-9]+\.[0-9]+\.[0-9]+$ || ${1:-} != "v$version" ]]; then
+    echo "Expected tag v$version from manifest.json, got ${1:-no tag}" >&2
+    exit 1
+fi

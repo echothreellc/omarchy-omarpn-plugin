@@ -32,4 +32,10 @@ omarchy plugin remove echothreellc.omarpn-launcher
 
 Run `.github/check-plugin` from a Git checkout with Bash, Git, tar, curl, jq, Node.js 22.14+ and Qt 6 tools. Stage new files before testing. The check copies tracked files under `build/`, verifies pinned Omarchy and Marketplace validators, lints the QML and tests the launch command offscreen.
 
+## Releases
+
+Set the launcher version in `manifest.json` and push the change to `main`. After CI passes, tag that commit with `v` followed by the exact version, for example `v1.0.0`. Run `.github/check-tag v1.0.0` locally to check the name before pushing the tag.
+
+The tag push reruns validation and publishes an immutable GitHub release on success. Use a new version for corrections. The desktop app has its own release cycle. Marketplace submission is separate.
+
 [MIT license](LICENSE). This widget originated in the [OmaRPN calculator repository](https://github.com/echothreellc/omarchy-omarpn/tree/acf3ba5a1c3bbf08282a9b507d005e2bb55d2979).
