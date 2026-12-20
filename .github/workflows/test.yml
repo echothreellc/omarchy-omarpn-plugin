@@ -1,0 +1,24 @@
+name: Test launcher
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Install validation and Qt test tools
+        run: pacman -Syu --noconfirm --needed git curl jq nodejs qt6-declarative ttf-dejavu
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Validate the plugin, lint QML and test launch behavior
+        run: |
+          useradd -m tester
+          chown -R tester .
+          su tester -c .github/check-plugin
