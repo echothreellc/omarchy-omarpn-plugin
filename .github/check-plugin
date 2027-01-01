@@ -15,14 +15,25 @@ fetch() {
 }
 fetch https://raw.githubusercontent.com/omacom/omarchy/9cf54d3968224fa84cb3e8e8c326b62a0f6f4a6c/bin/omarchy-plugin-validate \
     validate b6f6aba33a329a5ccd339050fbb2ce82272b791dd1f0d6a28c1837caa035b8c4
-fetch https://raw.githubusercontent.com/omacom/omarchy-plugin-marketplace/ccda20c2e794349ae2ccb8af35b92ff673177475/site/assets/js/compat-check.js \
-    compat-check.mjs c99f56cf0bc724ebe785f8e76fb15e03e9efe406a9a7798344e7fb46503d9e10
+fetch https://raw.githubusercontent.com/omacom/omarchy-plugin-marketplace/f9fa6457b5e10766e60024adfe753a4dbf1e0a5f/site/assets/js/compat-check.js \
+    compat-check.mjs dfaf94ec90f494dab1feb5a8355856a2c3eb18d7f9ebf7182a9e83136c886b03
 
 bash validate "$work/plugin"
 cd plugin
 node --input-type=module <<'JS'
 import { readFileSync, readdirSync } from 'node:fs';
 import { checkRepositoryReadiness } from '../compat-check.mjs';
+
+// Keep all launcher catalogs complete as the popup evolves.
+const keys = ['default', 'desktop', 'launch'];
+for (const language of ['da', 'de', 'en', 'es', 'fr']) {
+    const path = `i18n/${language}.json`;
+    const catalog = JSON.parse(readFileSync(path, 'utf8'));
+    if (Object.keys(catalog).sort().join() !== keys.join()
+        || keys.some(key => typeof catalog[key] !== 'string' || !catalog[key].trim())) {
+        throw new Error(`Invalid launcher translations in ${path}`);
+    }
+}
 
 const files = readdirSync('.', { recursive: true, withFileTypes: true })
     .filter(entry => entry.isFile())
@@ -38,6 +49,16 @@ console.log(report.summary, report.checks);
 if (report.status !== 'compatible') process.exit(1);
 JS
 
-/usr/lib/qt6/bin/qmllint --max-warnings 0 ./*.qml
-QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software \
-    /usr/lib/qt6/bin/qmltestrunner -input tests/tst_widget.qml
+/usr/lib/qt6/bin/qmllint -I "$PWD/tests" --max-warnings 0 ./*.qml
+export XDG_CONFIG_HOME="$work/config"
+mkdir "$XDG_CONFIG_HOME"
+export QT_QPA_PLATFORM=offscreen QT_QUICK_BACKEND=software
+run_qml_test() {
+    /usr/lib/qt6/bin/qmltestrunner -import "$PWD/tests" -input "$@"
+}
+
+run_qml_test tests/tst_widget.qml
+run_qml_test tests/tst_restart.qml Preference::test_save
+run_qml_test tests/tst_restart.qml Preference::test_restore
+printf '[General]\npreferred=cli-invalid\n' > "$XDG_CONFIG_HOME/echothreellc.omarpn-launcher.ini"
+run_qml_test tests/tst_restart.qml Preference::test_invalid

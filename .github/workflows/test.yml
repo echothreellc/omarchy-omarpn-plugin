@@ -41,11 +41,11 @@ jobs:
           gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" \
             --verify-tag --title "OmaRPN Launcher $GITHUB_REF_NAME" \
             --generate-notes --notes-file - <<'NOTES'
-          Open OmaRPN from the Omarchy bar with a single click. The widget follows the bar foreground color and starts no background process.
+          Left-click to launch your preferred OmaRPN interface. Right-click to open Desktop, TUI or CLI once or change your default.
 
           ## Installation
 
-          [Install the desktop calculator](https://github.com/echothreellc/omarchy-omarpn#install-on-omarchy) separately. On Omarchy 4.5 or 4.6, check that `command -v omarpn` finds the executable, then install the widget from the repository.
+          [Install OmaRPN](https://github.com/echothreellc/omarchy-omarpn#install-on-omarchy) separately. Check that `command -v omarpn omarpn-tui omarpn-cli omarchy-launch-tui` finds all four commands, then install the widget.
 
           ```sh
           omarchy plugin add https://github.com/echothreellc/omarchy-omarpn-plugin --enable

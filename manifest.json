@@ -2,14 +2,14 @@
   "schemaVersion": 1,
   "id": "echothreellc.omarpn-launcher",
   "name": "OmaRPN",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "author": "Echo Three, LLC",
-  "description": "Open the separately installed OmaRPN scientific calculator from the bar.",
+  "description": "Launch OmaRPN, a high-precision scientific calculator, directly from your Omarchy bar. Choose between desktop, terminal and command-line interfaces, with one-click access to your favorite. Lightweight, theme-aware and always within reach.",
   "kinds": ["bar-widget"],
   "entryPoints": { "barWidget": "Widget.qml" },
   "barWidget": {
     "displayName": "OmaRPN",
-    "description": "Launch OmaRPN",
+    "description": "Open OmaRPN in your preferred interface. Right-click for all three.",
     "category": "Tools",
     "allowMultiple": false,
     "defaultSection": "right"
